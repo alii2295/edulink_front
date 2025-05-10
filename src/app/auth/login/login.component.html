@@ -1,52 +1,47 @@
-<div class="container">
-  <div class="col-md-5 m-auto loginBox">
-    <h3>Log In</h3>
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <div class="mb-3">
-        <label class="col-xs-12">Username*</label>
-        <div class="col-xs-12">
-          <input
-            class="form-control"
-            formControlName="username"
-            type="text"
-            required
-            [ngClass]="{ 'is-invalid': submitted && f['username'].errors }"
-          />
-          <div
-            *ngIf="submitted && f['username'].errors"
-            class="invalid-feedback"
-          >
-            <div *ngIf="f['username'].errors['required']">
-              Username is required
+<div class="login-page d-flex align-items-center justify-content-center vh-100 bg-light">
+  <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="max-width: 900px;">
+    <div class="row g-0">
+      <!-- IMAGE -->
+      <div class="col-md-6 d-none d-md-block">
+        <img src="../../../assets/logo.jpg" alt="Students" class="img-fluid h-100 w-100 object-fit-cover" />
+      </div>
+
+      <!-- FORMULAIRE -->
+      <div class="col-md-6 p-5 bg-white">
+        <h3 class="mb-4 text-center text-primary">Bienvenue sur Edulink</h3>
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          <div class="mb-3">
+            <label>Nom d'utilisateur*</label>
+            <input
+              class="form-control"
+              formControlName="username"
+              type="text"
+              required
+              [ngClass]="{ 'is-invalid': submitted && f['username'].errors }"
+            />
+            <div *ngIf="submitted && f['username'].errors" class="invalid-feedback">
+              <div *ngIf="f['username'].errors['required']">Le nom d'utilisateur est requis</div>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="mb-3">
-        <label class="col-xs-12">Password*</label>
-        <div class="col-xs-12">
-          <input
-            class="form-control"
-            formControlName="password"
-            type="password"
-            required
-            [ngClass]="{ 'is-invalid': submitted && f['password'].errors }"
-          />
-          <div
-            *ngIf="submitted && f['password'].errors"
-            class="invalid-feedback"
-          >
-            <div *ngIf="f['password'].errors['required']">
-              Password is required
+          <div class="mb-3">
+            <label>Mot de passe*</label>
+            <input
+              class="form-control"
+              formControlName="password"
+              type="password"
+              required
+              [ngClass]="{ 'is-invalid': submitted && f['password'].errors }"
+            />
+            <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
+              <div *ngIf="f['password'].errors['required']">Le mot de passe est requis</div>
             </div>
           </div>
-        </div>
+          <p class="text-danger small">{{ message }}</p>
+          <div class="d-grid mt-4">
+            <button class="btn btn-primary btn-lg" type="submit">Connexion</button>
+          </div>
+        </form>
       </div>
-      <p class="text-danger small">{{ message }}</p>
-     
-      <div class="col-xs-12 form-group text-right">
-        <button class="btn btn-success" type="submit">Login</button>
-      </div>
-    </form>
+    </div>
   </div>
 </div>

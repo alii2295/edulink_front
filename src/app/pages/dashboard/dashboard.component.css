@@ -1,0 +1,9 @@
+body {
+  background-color: #f0f2f5;
+}
+textarea {
+  resize: none;
+}
+.btn-sm {
+  font-size: 0.85rem;
+}

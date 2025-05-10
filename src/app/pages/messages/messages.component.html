@@ -1,0 +1,50 @@
+<div class="row">
+    <!-- Liste des conversations -->
+    <div class="col-md-4">
+      <div class="mb-3 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">Conversations</h5>
+        <button class="btn btn-sm btn-success" (click)="showCreateGroup = true">➕ Groupe</button>
+      </div>
+  
+      <!-- Formulaire de création de groupe -->
+      <div *ngIf="showCreateGroup" class="p-3 border rounded bg-light mb-3">
+        <h6 class="fw-bold">Créer un groupe</h6>
+        <input class="form-control mb-2" placeholder="Nom du groupe" [(ngModel)]="newGroupName" />
+        <input class="form-control mb-2" placeholder="Membres (ex: Ali, Leila)" [(ngModel)]="newGroupMembers" />
+        <div class="d-flex justify-content-end">
+          <button class="btn btn-secondary btn-sm me-2" (click)="cancelGroup()">Annuler</button>
+          <button class="btn btn-primary btn-sm" (click)="createGroup()">Créer</button>
+        </div>
+      </div>
+  
+      <ul class="list-group">
+        <li *ngFor="let convo of conversations" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+            (click)="selectConversation(convo)">
+          <div>
+            <strong>{{ convo.name }}</strong><br />
+            <small class="text-muted">{{ convo.lastMessage }}</small>
+          </div>
+          <span *ngIf="convo.unread > 0" class="badge bg-danger">{{ convo.unread }}</span>
+        </li>
+      </ul>
+    </div>
+  
+    <!-- Affichage des messages -->
+    <div class="col-md-8" *ngIf="selectedConversation">
+      <h5 class="fw-bold mb-3">{{ selectedConversation.name }}</h5>
+      <div class="border p-3 rounded bg-white" style="height: 400px; overflow-y: auto;">
+        <div *ngFor="let msg of selectedConversation.messages" [ngClass]="{'text-end': msg.from === 'Moi', 'text-start': msg.from !== 'Moi'}" class="mb-2">
+          <div class="d-inline-block p-2 rounded" [ngClass]="{'bg-primary text-white': msg.from === 'Moi', 'bg-light': msg.from !== 'Moi'}">
+            <strong *ngIf="msg.from !== 'Moi'">{{ msg.from }}:</strong> {{ msg.content }}
+          </div>
+          <div><small class="text-muted">{{ msg.time }}</small></div>
+        </div>
+      </div>
+  
+      <div class="mt-3 d-flex">
+        <input type="text" class="form-control me-2" placeholder="Écrire un message..." [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" />
+        <button class="btn btn-primary" (click)="sendMessage()">Envoyer</button>
+      </div>
+    </div>
+  </div>
+  
