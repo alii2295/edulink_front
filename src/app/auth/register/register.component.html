@@ -1,62 +1,87 @@
 <div class="register-page d-flex align-items-center justify-content-center vh-100 bg-light">
-    <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="max-width: 900px;">
-      <div class="row g-0">
-        <div class="col-md-6 d-none d-md-block">
-          <img src="../../../assets/inscrit.png" alt="Students" class="img-fluid h-100 w-100 object-fit-cover" />
-        </div>
-        <div class="col-md-6 p-5 bg-white">
-          <h3 class="mb-4 text-center text-primary">Créer un compte Edulink</h3>
-          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-            <div class="mb-3">
-              <label>Nom d'utilisateur*</label>
-              <input class="form-control" formControlName="username" [ngClass]="{ 'is-invalid': submitted && f['username'].errors }" />
-              <div *ngIf="submitted && f['username'].errors" class="invalid-feedback">
-                Nom d'utilisateur requis
-              </div>
+  <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="max-width: 900px;">
+    <div class="row g-0">
+      <div class="col-md-6 d-none d-md-block">
+        <img src="../../../assets/inscrit.png" alt="Students" class="img-fluid h-100 w-100 object-fit-cover" />
+      </div>
+      <div class="col-md-6 p-5 bg-white">
+        <h3 class="mb-4 text-center text-primary">Créer un compte Edulink</h3>
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+          <!-- Prénom -->
+          <div class="mb-3">
+            <label>Prénom*</label>
+            <input type="text" class="form-control" formControlName="firstname" 
+              [ngClass]="{ 'is-invalid': submitted && f['firstname'].errors }" />
+            <div *ngIf="submitted && f['firstname'].errors" class="invalid-feedback">
+              Prénom requis
             </div>
-  
-            <div class="mb-3">
-              <label>Email*</label>
-              <input type="email" class="form-control" formControlName="email" [ngClass]="{ 'is-invalid': submitted && f['email'].errors }" />
-              <div *ngIf="submitted && f['email'].errors" class="invalid-feedback">
-                Email requis ou invalide
-              </div>
+          </div>
+
+          <!-- Nom -->
+          <div class="mb-3">
+            <label>Nom*</label>
+            <input type="text" class="form-control" formControlName="lastname" 
+              [ngClass]="{ 'is-invalid': submitted && f['lastname'].errors }" />
+            <div *ngIf="submitted && f['lastname'].errors" class="invalid-feedback">
+              Nom requis
             </div>
-  
-            <div class="mb-3">
-              <label>Mot de passe*</label>
-              <input type="password" class="form-control" formControlName="password" [ngClass]="{ 'is-invalid': submitted && f['password'].errors }" />
-              <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
-                Mot de passe requis
-              </div>
+          </div>
+
+          <!-- Nom d'utilisateur -->
+          <div class="mb-3">
+            <label>Nom d'utilisateur*</label>
+            <input class="form-control" formControlName="username" 
+              [ngClass]="{ 'is-invalid': submitted && f['username'].errors }" />
+            <div *ngIf="submitted && f['username'].errors" class="invalid-feedback">
+              Nom d'utilisateur requis
             </div>
-  
-            <div class="mb-3">
-                <label>Confirmer mot de passe*</label>
-                <input
-                  type="password"
-                  class="form-control"
-                  formControlName="confirmPassword"
-                  [ngClass]="{ 'is-invalid': submitted && (f['confirmPassword'].errors || registerForm.errors?.['mismatch']) }"
-                />
-                <div *ngIf="submitted && (f['confirmPassword'].errors || registerForm.errors?.['mismatch'])" class="invalid-feedback">
-                  Les mots de passe ne correspondent pas
-                </div>
-              </div>
-              
-  
-            <p class="text-success small">{{ message }}</p>
-  
-            <div class="d-grid mt-4">
-              <button class="btn btn-success btn-lg" type="submit">Créer mon compte</button>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label>Email*</label>
+            <input type="email" class="form-control" formControlName="email" 
+              [ngClass]="{ 'is-invalid': submitted && f['email'].errors }" />
+            <div *ngIf="submitted && f['email'].errors" class="invalid-feedback">
+              Email requis ou invalide
             </div>
-  
-            <p class="text-center mt-3">
-              Vous avez déjà un compte ? <a routerLink="/login">Connectez-vous</a>
-            </p>
-          </form>
-        </div>
+          </div>
+
+          <!-- Mot de passe -->
+          <div class="mb-3">
+            <label>Mot de passe*</label>
+            <input type="password" class="form-control" formControlName="password" 
+              [ngClass]="{ 'is-invalid': submitted && f['password'].errors }" />
+            <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
+              Mot de passe requis
+            </div>
+          </div>
+
+          <!-- Confirmer le mot de passe -->
+          <div class="mb-3">
+            <label>Confirmer mot de passe*</label>
+            <input type="password" class="form-control" formControlName="confirmPassword"
+              [ngClass]="{ 'is-invalid': submitted && (f['confirmPassword'].errors || registerForm.errors?.['mismatch']) }" />
+            <div *ngIf="submitted && (f['confirmPassword'].errors || registerForm.errors?.['mismatch'])" class="invalid-feedback">
+              Les mots de passe ne correspondent pas
+            </div>
+          </div>
+
+          <!-- Message de succès -->
+          <p class="text-success small">{{ message }}</p>
+
+          <!-- Bouton -->
+          <div class="d-grid mt-4">
+            <button class="btn btn-success btn-lg" type="submit">Créer mon compte</button>
+          </div>
+
+          <!-- Lien vers connexion -->
+          <p class="text-center mt-3">
+            Vous avez déjà un compte ? <a routerLink="/login">Connectez-vous</a>
+          </p>
+        </form>
       </div>
     </div>
   </div>
-  
+</div>

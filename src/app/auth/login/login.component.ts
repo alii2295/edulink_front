@@ -1,28 +1,29 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  AbstractControl,
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
+import { AuthService } from '../auth.services';
+import { LoginRequest } from 'src/app/models/login-request';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css'],
+  styleUrls: ['./login.component.css']
 })
-export class LoginComponent {
-  loginData = { username: 'ADMIN', password: 'ADMIN' };
-  submitted = false;
+export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
-  message!: string;
-  constructor(private formBuilder: FormBuilder, private router: Router) {}
-  ngOnInit() {
+  submitted = false;
+  message = '';
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
     this.loginForm = this.formBuilder.group({
-      username: ['', Validators.required],
-      password: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', Validators.required]
     });
   }
 
@@ -30,22 +31,26 @@ export class LoginComponent {
     return this.loginForm.controls;
   }
 
-  onSubmit() {
+  onSubmit(): void {
     this.submitted = true;
 
-    if (this.loginForm.invalid) {
-      return;
-    } else {
-      if (
-        this.loginForm.controls['username'].value == this.loginData.username &&
-        this.loginForm.controls['password'].value == this.loginData.password
-      ) {
-        console.log('Login successful');
+    if (this.loginForm.invalid) return;
+
+    const loginUser: LoginRequest = {  // Utilise LoginRequest ici
+      email: this.loginForm.value.email,
+      password: this.loginForm.value.password
+    };
+
+    this.authService.authenticate(loginUser).subscribe({
+      next: (res) => {
         localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('access_token', res.access_token);
+        localStorage.setItem('refresh_token', res.refresh_token);
         this.router.navigate(['/dashboard']);
-      } else {
-        this.message = 'Invalid username and password';
+      },
+      error: (err) => {
+        this.message = 'Identifiants incorrects';
       }
-    }
+    });
   }
 }

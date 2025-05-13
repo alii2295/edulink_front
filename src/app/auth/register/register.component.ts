@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AuthService } from '../auth.services';
 
 @Component({
   selector: 'app-register',
@@ -10,12 +11,15 @@ export class RegisterComponent {
   submitted = false;
   message = '';
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private authService: AuthService) {
     this.registerForm = this.fb.group({
+      firstname: ['', Validators.required],
+      lastname: ['', Validators.required],
       username: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],
-      confirmPassword: ['', Validators.required]
+      confirmPassword: ['', Validators.required],
+      role: ['STUDENT']  // Valeur par défaut
     }, {
       validators: this.passwordMatchValidator
     });
@@ -34,8 +38,21 @@ export class RegisterComponent {
   onSubmit() {
     this.submitted = true;
     if (this.registerForm.invalid) return;
-    // Envoyer au backend ici
-    console.log(this.registerForm.value);
-    this.message = 'Inscription réussie !';
+
+    const formData = { ...this.registerForm.value };
+    delete formData.confirmPassword;
+
+    this.authService.register(formData).subscribe({
+      next: (response) => {
+        this.message = 'Inscription réussie !';
+        console.log('Utilisateur inscrit :', response);
+        this.registerForm.reset();
+        this.submitted = false;
+      },
+      error: (err) => {
+        this.message = "Erreur lors de l'inscription.";
+        console.error('Erreur :', err);
+      }
+    });
   }
 }
