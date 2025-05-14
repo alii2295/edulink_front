@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from 'src/app/auth/auth.services';
 import { PublicationService } from 'src/app/pages/publication/publication.service';
 
 @Component({
@@ -8,11 +8,21 @@ import { PublicationService } from 'src/app/pages/publication/publication.servic
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   messageDraft: string = '';
   selectedFile: File | null = null;
+  user: any = null;
+  searchTerm: string = ''; // 🔍 Le champ de recherche
+  constructor(
+    private router: Router,
+    private publicationService: PublicationService,
+    private authService: AuthService
+  ) {}
 
-  constructor(private router: Router, private publicationService: PublicationService) {}
+  ngOnInit(): void {
+    // Simuler récupération de l'utilisateur connecté
+    this.user = this.authService.getCurrentUser();
+  }
 
   onFileSelected(event: any): void {
     const file = event.target.files[0];
@@ -29,8 +39,8 @@ export class DashboardComponent {
   submitPublication(): void {
     const formData = new FormData();
     formData.append('textContent', this.messageDraft);
-    formData.append('tags', ''); // tu peux gérer les tags plus tard
-    formData.append('idUser', '123'); // à remplacer par l'id réel de l'utilisateur connecté
+    formData.append('tags', '');
+    formData.append('idUser', this.user?.id || ''); // Utiliser l'id réel
 
     if (this.selectedFile) {
       formData.append('image', this.selectedFile);
@@ -47,8 +57,8 @@ export class DashboardComponent {
       }
     });
   }
- 
-  logout() {
+
+  logout(): void {
     localStorage.removeItem('isLoggedIn');
     this.router.navigate(['/']);
   }

@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Publication } from '../../models/publication.model';
 import { environment } from '../../environments/environment';
+import { Commentaire } from 'src/app/models/Commentaire.model';
 
 @Injectable({
   providedIn: 'root'
@@ -51,8 +52,19 @@ export class PublicationService {
     return this.http.post<Publication>(`${this.baseUrl}/${id}/like`, null, { headers, params });
   }
 
-  addComment(id: string, comment: Comment): Observable<Publication> {
+ 
+   addComment(publicationId: string, commentDTO: Commentaire): Observable<Publication> {
     const headers = this.getAuthHeaders();
-    return this.http.post<Publication>(`${this.baseUrl}/${id}/comment`, comment, { headers });
+    return this.http.post<Publication>(
+      `${this.baseUrl}/${publicationId}/comments`, 
+      commentDTO,
+      { headers }
+    );
+  }
+
+  deleteComment(publicationId: string, commentId: string): Observable<Publication> {
+    return this.http.delete<Publication>(
+      `${this.baseUrl}/${publicationId}/comments/${commentId}`
+    );
   }
 }

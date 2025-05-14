@@ -16,7 +16,20 @@ export class AuthService {
   register(request: User): Observable<User> {
     return this.http.post<User>(`${this.baseUrl}/register`, request);
   }
+storeUser(user: any): void {
+  localStorage.setItem('user', JSON.stringify(user));
+}
 
+// Récupérer l'utilisateur connecté
+getCurrentUser(): any {
+  const user = localStorage.getItem('user');
+  return user ? JSON.parse(user) : null;
+}
+
+// Supprimer l'utilisateur (ex : lors de logout)
+clearUser(): void {
+  localStorage.removeItem('user');
+}
 authenticate(request: LoginRequest): Observable<any> {
   return this.http.post<any>(`${this.baseUrl}/authenticate`, request);
 }
