@@ -173,4 +173,17 @@ export class ListPublicationsComponent implements OnInit {
       return titleMatch || tagMatch;
     });
   }
+getImageUrl(fileName?: string): string {
+  if (!fileName) {
+    return ''; // Retourner une chaîne vide ou une image par défaut si l'URL est vide
+  }
+  const formattedFileName = fileName.replace(/\\/g, '/');
+  const imageUrl = `http://localhost:8580/${formattedFileName}`;
+  console.log('Image URL:', imageUrl);  // Log pour vérifier l'URL
+  return imageUrl;
+}
+
+
+
+
 }

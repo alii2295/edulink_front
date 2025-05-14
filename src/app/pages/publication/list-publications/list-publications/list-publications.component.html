@@ -22,9 +22,11 @@
   <span *ngFor="let tag of publication.tags" class="badge bg-secondary me-1">#{{ tag }}</span>
 
 
-  <div *ngIf="publication?.imageUrl" class="mb-3">
-    <img [src]="publication.imageUrl" alt="Image de publication" class="img-fluid rounded w-100" />
-  </div>
+<div *ngIf="publication?.imageUrl" class="mb-3">
+  <img [src]="getImageUrl(publication.imageUrl)" alt="Image de publication" class="img-fluid rounded w-100" />
+</div>
+
+
 
   <div *ngIf="publication?.tags?.length" class="mb-2">
     <span *ngFor="let tag of publication.tags" class="badge bg-secondary me-1">#{{ tag }}</span>
