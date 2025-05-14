@@ -24,44 +24,48 @@ export class ListPublicationsComponent implements OnInit {
   constructor(private publicationService: PublicationService) {}
 
   ngOnInit(): void {
-    this.currentUserId = this.getUserIdFromToken();
+this.currentUserId = localStorage.getItem('user_id');
+  console.log('ID utilisateur courant:', this.currentUserId);
     this.getPublications();
   }
 
-  getUserIdFromToken(): string | null {
-    const token = localStorage.getItem('access_token');
-    if (!token) return null;
+ getUserIdFromToken(): string | null {
+  const token = localStorage.getItem('access_token');
+  if (!token) return null;
 
-    try {
-      const decoded = jwtDecode<JwtPayload>(token);
-      return decoded.sub;
-    } catch (err) {
-      console.error('Erreur de décodage du token', err);
-      return null;
+  try {
+    const decoded = jwtDecode<JwtPayload>(token);
+    return decoded.sub; // 'sub' contient l'ID de l'utilisateur
+  } catch (err) {
+    console.error('Erreur de décodage du token', err);
+    return null;
+  }
+}
+
+
+ getPublications(): void {
+  this.publicationService.getAllPublications().subscribe({
+    next: (data) => {
+      console.log('Publications reçues:', data);  // <--- Ajoute ce log
+      this.publications = data.map(pub => ({
+        ...pub,
+        likedByCurrentUser: this.currentUserId && Array.isArray(pub.likes)
+          ? pub.likes.includes(this.currentUserId)
+          : false,
+        comments: pub.comments?.map(comment => ({
+          ...comment,
+          timestamp: comment.timestamp || Date.now()
+        })) || [],
+        showComments: false
+      }));
+      this.filterPublications();
+    },
+    error: (err) => {
+      console.error('Erreur lors de la récupération des publications', err);
     }
-  }
+  });
+}
 
-  getPublications(): void {
-    this.publicationService.getAllPublications().subscribe({
-      next: (data) => {
-        this.publications = data.map(pub => ({
-          ...pub,
-          likedByCurrentUser: this.currentUserId && Array.isArray(pub.likes)
-            ? pub.likes.includes(this.currentUserId)
-            : false,
-          comments: pub.comments?.map(comment => ({
-            ...comment,
-            timestamp: comment.timestamp || Date.now()
-          })) || [],
-          showComments: false
-        }));
-        this.filterPublications(); // Appliquer filtre dès chargement
-      },
-      error: (err) => {
-        console.error('Erreur lors de la récupération des publications', err);
-      }
-    });
-  }
 
   toggleComments(publicationId: string): void {
     const publication = this.publications.find(pub => pub.id === publicationId);
@@ -163,16 +167,15 @@ export class ListPublicationsComponent implements OnInit {
   }
 
   filterPublications(): void {
-    const term = this.searchTerm.toLowerCase().trim();
-
-    this.filteredPublications = this.publications.filter(pub => {
-      const titleMatch = pub.textContent?.toLowerCase().includes(term);
-      const tagMatch = pub.tags?.some(tag =>
-        tag.toLowerCase().includes(term.replace('#', ''))
-      );
-      return titleMatch || tagMatch;
-    });
+    const term = this.searchTerm.toLowerCase();
+    this.filteredPublications = this.publications.filter(pub =>
+      pub.firstName?.toLowerCase().includes(term) ||
+      pub.lastName?.toLowerCase().includes(term) ||
+      pub.textContent?.toLowerCase().includes(term) ||
+      pub.tags?.some(tag => tag.toLowerCase().includes(term))
+    );
   }
+
 getImageUrl(fileName?: string): string {
   if (!fileName) {
     return ''; // Retourner une chaîne vide ou une image par défaut si l'URL est vide

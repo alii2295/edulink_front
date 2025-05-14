@@ -32,3 +32,12 @@
   cursor: pointer;
   color: #007bff;
 }
+.same-size-image {
+  width: 100%;
+  max-width: 300px; /* taille max de largeur (à adapter) */
+  height: 200px; /* hauteur fixe */
+  object-fit: contain; /* Affiche toute l’image, sans couper */
+  background-color: #f0f0f0; /* optionnel : fond clair pour mieux voir l’espace */
+  display: block;
+}
+
