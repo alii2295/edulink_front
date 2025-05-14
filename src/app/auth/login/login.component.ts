@@ -36,7 +36,7 @@ export class LoginComponent implements OnInit {
 
     if (this.loginForm.invalid) return;
 
-    const loginUser: LoginRequest = {  // Utilise LoginRequest ici
+    const loginUser: LoginRequest = {
       email: this.loginForm.value.email,
       password: this.loginForm.value.password
     };
@@ -46,9 +46,11 @@ export class LoginComponent implements OnInit {
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('access_token', res.access_token);
         localStorage.setItem('refresh_token', res.refresh_token);
+        localStorage.setItem('user_id', res.user_id); // ✅ Ajout ici
+
         this.router.navigate(['/dashboard']);
       },
-      error: (err) => {
+      error: () => {
         this.message = 'Identifiants incorrects';
       }
     });

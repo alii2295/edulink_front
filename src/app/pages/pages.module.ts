@@ -5,17 +5,19 @@ import { PagesRoutingModule } from './pages-routing.module';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { ProfileComponent } from './profile/profile.component';
 import { MessagesComponent } from './messages/messages.component';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { PublicationComponent } from './publication/publication.component';
 
 @NgModule({
   declarations: [
     DashboardComponent,
     ProfileComponent,
-    MessagesComponent
+    MessagesComponent,
+    PublicationComponent
   ],
   imports: [
     FormsModule, // 👈 Obligatoire pour ngModel
-
+ReactiveFormsModule,
     CommonModule,
     PagesRoutingModule
   ]

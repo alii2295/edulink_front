@@ -1,0 +1,42 @@
+<!-- Zone pour créer une publication -->
+<div class="mb-4 p-3 bg-white shadow-sm rounded">
+  <h5>Créer une publication</h5>
+  <form (ngSubmit)="submitPublication()">
+    <!-- Zone de texte qui ouvre le modal -->
+    <textarea class="form-control mb-2" rows="3" placeholder="Exprime-toi..."
+      [(ngModel)]="messageDraft" name="textContent" readonly
+      (click)="openModal()"></textarea>
+  </form>
+</div>
+
+<!-- Modal pour compléter la publication -->
+<div class="modal fade" id="createPostModal" tabindex="-1" aria-labelledby="createPostModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Votre publication</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+
+      <div class="modal-body">
+        <form (ngSubmit)="submitPublication()" enctype="multipart/form-data">
+
+          <div class="mb-3">
+            <label>Message :</label>
+            <textarea class="form-control" [(ngModel)]="messageDraft" name="textContent" rows="3" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="file">Ajouter une image ou un PDF (optionnel) :</label>
+            <input type="file" class="form-control" (change)="onFileSelected($event)">
+          </div>
+
+          <button type="submit" class="btn btn-primary">Publier</button>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
