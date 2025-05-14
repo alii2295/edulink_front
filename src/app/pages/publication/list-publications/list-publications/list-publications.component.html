@@ -1,0 +1,31 @@
+<div *ngFor="let publication of publications" class="bg-white p-3 rounded shadow-sm mb-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+      <h6 class="fw-bold mb-0">{{ publication.user?.firstname }}</h6>
+      <small class="text-muted">{{ publication.timestamp }}</small>
+    </div>
+    <i class="bi bi-three-dots-vertical"></i>
+  </div>
+  <p>{{ publication.textContent }}</p>
+
+  <!-- Afficher les tags -->
+  <div class="mb-2">
+    <span *ngFor="let tag of publication.tags" class="badge bg-secondary">{{ tag }}</span>
+  </div>
+
+  <!-- Réactions -->
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div>
+      <button class="btn btn-sm btn-outline-danger me-2">
+        ❤️ J’aime ({{ publication.likes }})
+      </button>
+      <button class="btn btn-sm btn-outline-secondary me-2">
+        💬 Commentaires ({{ publication.comments }})
+      </button>
+      <button class="btn btn-sm btn-outline-secondary">
+        🔁 Partager
+      </button>
+    </div>
+    <small class="text-muted">👁  vues</small>
+  </div>
+</div>

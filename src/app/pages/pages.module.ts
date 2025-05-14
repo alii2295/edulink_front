@@ -6,14 +6,16 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { ProfileComponent } from './profile/profile.component';
 import { MessagesComponent } from './messages/messages.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { PublicationComponent } from './publication/publication.component';
+import { PublicationComponent } from './publication/addpublications/publication.component';
+import { ListPublicationsComponent } from './publication/list-publications/list-publications/list-publications.component';
 
 @NgModule({
   declarations: [
     DashboardComponent,
     ProfileComponent,
     MessagesComponent,
-    PublicationComponent
+    PublicationComponent,
+    ListPublicationsComponent
   ],
   imports: [
     FormsModule, // 👈 Obligatoire pour ngModel
