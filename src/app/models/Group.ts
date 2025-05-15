@@ -1,13 +1,10 @@
-import { Message } from "./Message";
-import { User } from "./user";
+import { Messagess } from './Message';
+import { User } from './user';
 
-
-export class Group {
+export interface Group {
   id?: string;
-  name?: string;
+  name: string;
   description?: string;
   members?: User[];
-  messages?: Message[];
-
-  
+  messages?: Messagess[];
 }

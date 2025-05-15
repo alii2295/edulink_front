@@ -1,77 +1,93 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { GroupService } from './services/GroupService';
+import { User } from 'src/app/models/user';
+import { Group } from 'src/app/models/Group';
+import { Messagess } from 'src/app/models/Message';
+import { UserService } from '../profile/UserService';
+
 
 @Component({
   selector: 'app-messages',
   templateUrl: './messages.component.html',
   styleUrls: ['./messages.component.css']
 })
-export class MessagesComponent {
+export class MessagesComponent implements OnInit {
   showCreateGroup: boolean = false;
+  users: User[] = []; // tous les utilisateurs (pour création de groupe)
+  currentUser!: User; // utilisateur connecté (à récupérer depuis un service auth)
+
   newGroupName: string = '';
-  newGroupMembers: string = '';
+  newGroupDescription: string = '';
   newMessage: string = '';
+  selectedUserIds: string[] = [];
+
+  conversations: any[] = [];
   selectedConversation: any = null;
 
-  conversations: any[] = [
-    {
-      name: 'Amira',
-      lastMessage: 'À bientôt !',
-      unread: 0,
-      isGroup: false,
-      messages: [
-        { from: 'Amira', content: 'Salut !', time: '10:00' },
-        { from: 'Moi', content: 'Coucou', time: '10:01' },
-        { from: 'Amira', content: 'À bientôt !', time: '10:02' },
-      ],
-    },
-    {
-      name: 'Groupe Dev',
-      lastMessage: 'On se voit demain ?',
-      unread: 1,
-      isGroup: true,
-      members: ['Amira', 'Yassine', 'Moi'],
-      messages: [
-        { from: 'Yassine', content: 'Qui code le front ?', time: '11:00' },
-        { from: 'Amira', content: 'Pas moi 😅', time: '11:01' },
-        { from: 'Moi', content: 'On se voit demain ?', time: '11:02' },
-      ],
-    }
-  ];
+  constructor(
+    private userService: UserService,
+    private groupService: GroupService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadUsers();
+    this.loadGroups();
+    
+  }
+
+  loadUsers() {
+    this.userService.getAllUsers().subscribe(data => {
+      this.users = data;
+    });
+  }
+
+  loadGroups() {
+    this.groupService.getAllGroups().subscribe(data => {
+      this.conversations = data;
+    });
+  }
 
   createGroup() {
-    if (this.newGroupName.trim() !== '') {
-      this.conversations.push({
-        name: this.newGroupName + ' (Groupe)',
-        lastMessage: '',
-        unread: 0,
-        isGroup: true,
-        members: this.newGroupMembers.split(',').map(m => m.trim()),
-        messages: []
-      });
+    const members = this.selectedUserIds.map(id => ({ id } as User));
+    const newGroup = {
+      name: this.newGroupName,
+      description: this.newGroupDescription,
+      members: members
+    };
+    this.groupService.createGroup(newGroup).subscribe(() => {
+      this.loadGroups();
       this.cancelGroup();
-    }
+    });
   }
 
   cancelGroup() {
     this.showCreateGroup = false;
     this.newGroupName = '';
-    this.newGroupMembers = '';
+    this.newGroupDescription = '';
+    this.selectedUserIds = [];
   }
 
   selectConversation(convo: any) {
     this.selectedConversation = convo;
-    convo.unread = 0;
   }
 
-  sendMessage() {
-    if (this.newMessage.trim() !== '' && this.selectedConversation) {
-      this.selectedConversation.messages.push({
-        from: 'Moi',
-        content: this.newMessage.trim(),
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-      this.selectedConversation.lastMessage = this.newMessage;
-      this.newMessage = '';
-    }
+sendMessage() {
+  if (this.selectedConversation && this.newMessage.trim()) {
+    const messageToSend: Messagess = {
+      content: this.newMessage.trim(),
+      sender: this.currentUser // ou .id selon ton modèle
+    };
+
+    this.groupService.postInGroup(this.selectedConversation.id, messageToSend).subscribe({
+      next: (msg) => {
+        this.selectedConversation!.messages.push(msg);
+        this.newMessage = '';
+      },
+      error: (err) => console.error('Erreur d’envoi de message', err)
+    });
   }
 }
+
+
+}
+

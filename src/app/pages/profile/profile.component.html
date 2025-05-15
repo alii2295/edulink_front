@@ -1,14 +1,65 @@
-<!-- Menu Retour Accueil -->
-<nav class="navbar navbar-light bg-light mb-3">
-  <div class="container">
-    <a class="navbar-brand" routerLink="/dashboard">
-      <i class="bi bi-house-door-fill"></i> Accueil
+<!-- Menu Retour Accueil amélioré -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4 py-2 fixed-top" style="z-index: 1030;">
+  <div class="container-fluid justify-content-between">
+    <!-- Logo -->
+    <a class="navbar-brand fw-bold text-primary" href="#">
+      <i class="bi bi-mortarboard-fill me-2"></i>Edulmink
     </a>
+
+    <!-- Barre de recherche centrée -->
+    <form class="d-flex mx-auto w-50">
+      <input
+        class="form-control rounded-pill px-4 shadow-sm"
+        type="search"
+        placeholder="Rechercher par nom ou #tag..."
+        name="search"
+      />
+    </form>
+
+    <!-- Menu utilisateur -->
+    <ul class="navbar-nav d-flex flex-row align-items-center mb-0 gap-3">
+      <!-- Icône Messages -->
+      <li class="nav-item">
+        <a class="nav-link position-relative" routerLink="/dashboard/messages">
+          <i class="bi bi-chat-dots fs-5"></i>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
+        </a>
+      </li>
+
+      <!-- Profil avec Dropdown -->
+      <li class="nav-item dropdown">
+        <a
+          class="nav-link dropdown-toggle d-flex align-items-center"
+          href="#"
+          id="profileDropdown"
+          role="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <img
+            src="../../../assets/default-avatar.avif"
+            alt="Avatar"
+            class="rounded-circle me-2"
+            width="32"
+            height="32"
+          />
+          <span class="d-none d-lg-inline">Profil</span>
+        </a>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="profileDropdown">
+          <li><a class="dropdown-item" routerLink="/dashboard/profile">👤 Mon profil</a></li>
+          <li><a class="dropdown-item" href="#">👥 Mes Groupes</a></li>
+          <li><a class="dropdown-item" routerLink="/dashboard/messages">💬 Messages <span class="badge bg-danger ms-2">3</span></a></li>
+          <li><hr class="dropdown-divider" /></li>
+          <li><a class="dropdown-item text-danger">🔓 Déconnexion</a></li>
+        </ul>
+      </li>
+    </ul>
   </div>
 </nav>
 
 <!-- Loader pendant le chargement -->
-<div class="container mt-4" *ngIf="loading">
+<div class="container mt-5 pt-4" *ngIf="loading">
   <div class="text-center">
     <div class="spinner-border text-primary" role="status">
       <span class="visually-hidden">Chargement...</span>
@@ -17,13 +68,13 @@
 </div>
 
 <!-- Profil utilisateur -->
-<div class="container mt-4" *ngIf="!loading && user">
+<div class="container mt-5 pt-4" *ngIf="!loading && user">
   <div class="row">
     <!-- Infos profil -->
-    <div class="col-md-4">
-      <div class="bg-white p-3 rounded shadow-sm text-center">
+    <div class="col-md-4 mb-4">
+      <div class="bg-white p-4 rounded shadow-sm text-center">
         <img [src]="user.profileImage || '../../../assets/default-avatar.avif'"
-             class="rounded-circle mb-3"
+             class="rounded-circle mb-3 border border-primary"
              width="120"
              alt="Avatar">
         <h4 class="fw-bold">{{ user.firstname }} {{ user.lastname }}</h4>
@@ -31,20 +82,21 @@
         <button class="btn btn-outline-primary btn-sm">Modifier le profil</button>
       </div>
 
-      <div class="bg-white p-3 rounded shadow-sm mt-3">
-        <h6 class="fw-bold">Informations</h6>
-        <p><strong>Email :</strong> {{ user.email }}</p>
-        <p *ngIf="user.address"><strong>Adresse :</strong> {{ user.address }}</p>
-        <p *ngIf="user.fieldOfStudy"><strong>Domaine :</strong> {{ user.fieldOfStudy }}</p>
-        <p *ngIf="user.bio"><strong>Bio :</strong> {{ user.bio }}</p>
+      <div class="bg-white p-4 rounded shadow-sm mt-3">
+        <h6 class="fw-bold mb-3">Informations</h6>
+        <ul class="list-unstyled">
+          <li><strong>Email :</strong> {{ user.email }}</li>
+          <li *ngIf="user.address"><strong>Adresse :</strong> {{ user.address }}</li>
+          <li *ngIf="user.fieldOfStudy"><strong>Domaine :</strong> {{ user.fieldOfStudy }}</li>
+          <li *ngIf="user.bio"><strong>Bio :</strong> {{ user.bio }}</li>
+        </ul>
       </div>
     </div>
 
     <!-- Publications utilisateur -->
     <div class="col-md-8">
-           <app-publication></app-publication>
+      <app-publication></app-publication>
 
-      <!-- Liste des publications -->
       <div *ngIf="publications.length > 0">
         <div *ngFor="let publication of publications" class="bg-white p-4 rounded shadow-sm mb-4 border">
           <div class="d-flex justify-content-between align-items-center mb-2">
@@ -73,7 +125,7 @@
           </div>
 
           <div *ngIf="publication.imageUrl" class="mb-3">
-            <img [src]="getImageUrl(publication.imageUrl)" alt="Image de publication" class="img-fluid rounded same-size-image" />
+            <img [src]="getImageUrl(publication.imageUrl)" alt="Image de publication" class="img-fluid rounded" style="max-height: 300px; object-fit: cover; width: 100%;"/>
           </div>
 
           <div class="d-flex justify-content-between align-items-center mt-3">
@@ -100,7 +152,7 @@
               </button>
             </div>
             <small class="text-muted">
-              <i class="bi bi-eye"></i>  
+              <i class="bi bi-eye"></i>  vues
             </small>
           </div>
 
@@ -120,19 +172,16 @@
                 ></i>
               </div>
             </div>
-            <!-- Zone pour ajouter un commentaire peut-être ici -->
           </div>
         </div>
       </div>
 
-      <!-- Loader pour les publications -->
       <div *ngIf="loadingPublications" class="text-center my-3">
         <div class="spinner-border text-primary" role="status">
           <span class="visually-hidden">Chargement des publications...</span>
         </div>
       </div>
 
-      <!-- Message si pas de publications -->
       <div *ngIf="!loadingPublications && publications.length === 0" class="alert alert-info">
         Aucune publication disponible.
       </div>
@@ -141,7 +190,7 @@
 </div>
 
 <!-- Aucun utilisateur connecté -->
-<div class="container mt-4" *ngIf="!loading && !user">
+<div class="container mt-5 pt-4" *ngIf="!loading && !user">
   <div class="alert alert-warning text-center">
     Aucun utilisateur connecté.
   </div>

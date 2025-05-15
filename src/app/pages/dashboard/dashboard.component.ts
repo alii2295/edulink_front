@@ -12,6 +12,7 @@ export class DashboardComponent implements OnInit {
   messageDraft: string = '';
   selectedFile: File | null = null;
   user: any = null;
+   currentUser: string = 'Invité';
   searchTerm: string = ''; // 🔍 Le champ de recherche
   constructor(
     private router: Router,
@@ -19,10 +20,22 @@ export class DashboardComponent implements OnInit {
     private authService: AuthService
   ) {}
 
-  ngOnInit(): void {
-    // Simuler récupération de l'utilisateur connecté
-    this.user = this.authService.getCurrentUser();
-  }
+ngOnInit(): void {
+  this.user = this.authService.getCurrentUser(); // Peut être utile pour id
+
+  this.authService.getUserInfo().subscribe({
+    next: (userInfo: any) => {
+      // 🔧 Utilise bien "firstName" et "lastName" comme dans la réponse
+      this.currentUser = `${userInfo.firstName} ${userInfo.lastName}`;
+      console.log("User info chargé:", this.currentUser);
+    },
+    error: (err) => {
+      console.error('Erreur récupération utilisateur:', err);
+      this.currentUser = 'Invité';
+    }
+  });
+}
+
 
   onFileSelected(event: any): void {
     const file = event.target.files[0];

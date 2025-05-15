@@ -1,99 +1,56 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from 'src/app/environments/environment';
 import { Group } from 'src/app/models/Group';
 import { Messagess } from 'src/app/models/Message';
-import { User } from 'src/app/models/user';
 
 
-// Exemple basique sans base de données, remplace par tes propres appels DB
-const groups: Group[] = [];
-const users: User[] = [];
-const messages: Messagess[] = [];
-
+@Injectable({
+  providedIn: 'root'
+})
 export class GroupService {
+  private baseUrl = `${environment.apiBaseUrl}/auth/groups`;
 
-  async createGroup(groupDTO: Group): Promise<Group> {
-    const newGroup = new Group();
-    newGroup.id = generateId();
-    newGroup.name = groupDTO.name;
-    newGroup.description = groupDTO.description;
-    newGroup.members = [];
+  constructor(private http: HttpClient) {}
 
-    groups.push(newGroup);
-
-    return this.toGroupDTO(newGroup);
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('access_token');
+    return new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
   }
 
-  async joinGroup(groupId: string, userId: string): Promise<void> {
-    const group = groups.find(g => g.id === groupId);
-    const user = users.find(u => u.id === userId);
-    if (!group) throw new Error('Group not found');
-    if (!user) throw new Error('User not found');
-
-    if (!group.members) group.members = [];
-    if (!group.members.some(m => m.id === userId)) {
-      group.members.push(user);
-    }
+  createGroup(groupDTO: Group): Observable<Group> {
+    const headers = this.getAuthHeaders();
+    return this.http.post<Group>(this.baseUrl, groupDTO, { headers });
   }
 
-  async leaveGroup(groupId: string, userId: string): Promise<void> {
-    const group = groups.find(g => g.id === groupId);
-    if (!group) throw new Error('Group not found');
-
-    if (group.members) {
-      group.members = group.members.filter(m => m.id !== userId);
-    }
+  joinGroup(groupId: string, userId: string): Observable<void> {
+    const headers = this.getAuthHeaders();
+    const params = new HttpParams().set('userId', userId);
+    return this.http.post<void>(`${this.baseUrl}/${groupId}/join`, null, { headers, params });
   }
 
-  async postInGroup(groupId: string, messageDTO: Partial<Messagess>): Promise<Messagess> {
-    const group = groups.find(g => g.id === groupId);
-    if (!group) throw new Error('Group not found');
-
-    const user = users.find(u => u.id === messageDTO.sender?.id);
-    if (!user) throw new Error('User not found');
-
-    const message = new Messagess();
-    message.id = generateId();
-    message.content = messageDTO.content ?? '';
-    message.sender = user;
-//    message.groupId = group;
-    message.timestamp = Date.now();  // timestamp en ms depuis Epoch
-
-    messages.push(message);
-
-    return this.toMessageDTO(message);
+  leaveGroup(groupId: string, userId: string): Observable<void> {
+    const headers = this.getAuthHeaders();
+    const params = new HttpParams().set('userId', userId);
+    return this.http.post<void>(`${this.baseUrl}/${groupId}/leave`, null, { headers, params });
   }
 
- /* async getGroupMessages(groupId: string): Promise<Messagess[]> {
-    const group = groups.find(g => g.id === groupId);
-    if (!group) throw new Error('Group not found');
-
-   // const groupMessages = messages.filter(m => m.group?.id === groupId);
-
-   // return groupMessages.map(m => this.toMessageDTO(m));
-  }*/
-
-  private toGroupDTO(group: Group): Group {
-    return {
-      id: group.id,
-      name: group.name,
-      description: group.description,
-      members: group.members || [],
-      messages: group.messages || []
-    };
+  postInGroup(groupId: string, message: Messagess): Observable<Messagess> {
+    const headers = this.getAuthHeaders();
+    return this.http.post<Messagess>(`${this.baseUrl}/${groupId}/messages`, message, { headers });
   }
 
-  private toMessageDTO(message: Messagess): Messagess{
-    return {
-      id: message.id,
-      content: message.content,
-      timestamp: message.timestamp,
-      isRead: false,  // ou ta logique ici
-      sender: message.sender,
-      recipient: null,
-  //    groupId: message.group?.id ?? null
-    };
+  getGroupMessages(groupId: string): Observable<Messagess[]> {
+    const headers = this.getAuthHeaders();
+    return this.http.get<Messagess[]>(`${this.baseUrl}/${groupId}/messages`, { headers });
   }
-}
 
-function generateId(): string {
-  return Math.random().toString(36).substr(2, 9);
+  getAllGroups(): Observable<Group[]> {
+    const headers = this.getAuthHeaders();
+    return this.http.get<Group[]>(this.baseUrl, { headers });
+  }
 }

@@ -18,6 +18,7 @@ import { ListPublicationsComponent } from './publication/list-publications/list-
     ListPublicationsComponent
   ],
   imports: [
+    
     FormsModule, // 👈 Obligatoire pour ngModel
 ReactiveFormsModule,
     CommonModule,
