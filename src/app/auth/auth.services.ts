@@ -19,6 +19,16 @@ export class AuthService {
 storeUser(user: any): void {
   localStorage.setItem('user', JSON.stringify(user));
 }
+getUserInfo(): Observable<User> {
+  const token = localStorage.getItem('access_token'); // <- corriger ici
+  const headers = new HttpHeaders({
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`
+  });
+
+  return this.http.get<User>(`${this.baseUrl}/me`, { headers });
+}
+
 
 // Récupérer l'utilisateur connecté
 getCurrentUser(): any {

@@ -61,6 +61,11 @@ export class PublicationService {
       { headers }
     );
   }
+getPublicationsByUser(userId: string): Observable<Publication[]> {
+  const headers = this.getAuthHeaders();
+  return this.http.get<Publication[]>(`${this.baseUrl}/user/${userId}`, { headers });
+}
+
 
   deleteComment(publicationId: string, commentId: string): Observable<Publication> {
     return this.http.delete<Publication>(

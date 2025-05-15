@@ -1,87 +1,80 @@
 <!-- NAVBAR -->
-<!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4 py-2">
-  <div class="container-fluid">
+  <div class="container-fluid justify-content-between">
     <!-- Logo -->
     <a class="navbar-brand fw-bold text-primary" href="#">Edulmink</a>
 
-    <!-- Barre de recherche -->
-    <!-- Ajoute FormsModule dans ton module si ce n'est pas déjà fait -->
+    <!-- Barre de recherche centrée -->
+    <form class="d-flex mx-auto w-50">
+      <input
+        class="form-control rounded-pill px-4"
+        type="search"
+        placeholder="Rechercher par nom ou #tag..."
+        [(ngModel)]="searchTerm"
+        name="search"
+      />
+    </form>
 
-<!-- Barre de recherche -->
-<!-- Barre de recherche -->
-<form class="d-flex mx-auto w-50">
-  <input
-    class="form-control rounded-pill px-4"
-    type="search"
-    placeholder="Rechercher par nom ou #tag..."
-    [(ngModel)]="searchTerm"
-    name="search"
-  />
-</form>
-
-
-
-    <!-- Icônes à droite -->
+    <!-- Menu utilisateur -->
     <ul class="navbar-nav d-flex flex-row align-items-center mb-0 gap-3">
-
-      <!-- Messages -->
-      <li class="nav-item">
-        <a class="nav-link position-relative" routerLink="/dashboard/messages">
-          <i class="bi bi-chat-dots fs-5"></i>
-          <!-- Notification badge -->
-          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-            3
-          </span>
-        </a>
-      </li>
-
-      <!-- Dropdown profil -->
+      <!-- Menu Profil avec Dropdown -->
       <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-          <img src="../../../assets/efault-avatar.avif" alt="Avatar" class="rounded-circle me-2" width="32" height="32" />
+        <a
+          class="nav-link dropdown-toggle d-flex align-items-center"
+          href="#"
+          id="profileDropdown"
+          role="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <img
+            src="../../../assets/efault-avatar.avif"
+            alt="Avatar"
+            class="rounded-circle me-2"
+            width="32"
+            height="32"
+          />
           <span class="d-none d-lg-inline">Moi</span>
         </a>
+
         <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="profileDropdown">
-          <li><a class="dropdown-item" routerLink="/profile">Mon profil</a></li>
-          <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item text-danger" (click)="logout()">Déconnexion</a></li>
+          <li>
+            <a class="dropdown-item" routerLink="/dashboard/profile">
+              👤 Mon profil
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="#">
+              👥 Mes Groupes
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" routerLink="/dashboard/messages">
+              💬 Messages
+              <span class="badge bg-danger ms-2">3</span>
+            </a>
+          </li>
+          <li><hr class="dropdown-divider" /></li>
+          <li>
+            <a class="dropdown-item text-danger" (click)="logout()">
+              🔓 Déconnexion
+            </a>
+          </li>
         </ul>
       </li>
     </ul>
   </div>
 </nav>
 
-
-<!-- CONTENU PRINCIPAL -->
-<div class="container-fluid mt-4">
-  <div class="row">
-
-    <!-- CENTRE : Publications (8 colonnes sur 12) -->
+<!-- CONTENU PRINCIPAL CENTRÉ -->
+<div class="container mt-4">
+  <div class="row justify-content-center">
     <div class="col-md-8">
       <!-- Composant pour créer une publication -->
       <app-publication></app-publication>
 
       <!-- Liste des publications -->
-<app-list-publications [searchTerm]="searchTerm"></app-list-publications>    </div>
-
-    <!-- DROITE : Menu utilisateur -->
-    <div class="col-md-4">
-      <div class="bg-white p-3 rounded shadow-sm mb-3">
-        <h6 class="fw-bold">Navigation</h6>
-        <ul class="list-unstyled">
-          <li>
-            <a routerLink="/dashboard/profile" class="text-decoration-none d-block py-1">👤 Mon Profil</a>
-          </li>
-          <li>
-            <a href="#" class="text-decoration-none d-block py-1">👥 Mes Groupes</a>
-          </li>
-          <li>
-            <a routerLink="/dashboard/messages" class="text-decoration-none d-block py-1">📨 Messages</a>
-          </li>
-        </ul>
-      </div>
+      <app-list-publications [searchTerm]="searchTerm"></app-list-publications>
     </div>
-
   </div>
 </div>

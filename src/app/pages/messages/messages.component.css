@@ -1,3 +1,15 @@
 .active {
     background-color: #e6f0ff !important;
   }
+  .sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+  background-color: white;
+}
+
+.messages-container {
+  max-height: calc(100vh - 80px); /* ajuster selon la hauteur de la navbar */
+  overflow-y: auto;
+  padding-top: 1rem;
+}

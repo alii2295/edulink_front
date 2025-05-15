@@ -167,14 +167,25 @@ this.currentUserId = localStorage.getItem('user_id');
   }
 
   filterPublications(): void {
-    const term = this.searchTerm.toLowerCase();
-    this.filteredPublications = this.publications.filter(pub =>
-      pub.firstName?.toLowerCase().includes(term) ||
-      pub.lastName?.toLowerCase().includes(term) ||
-      pub.textContent?.toLowerCase().includes(term) ||
-      pub.tags?.some(tag => tag.toLowerCase().includes(term))
+  const term = this.searchTerm.toLowerCase().trim();
+
+  this.filteredPublications = this.publications.filter(pub => {
+    const firstName = pub.firstName?.toLowerCase() || '';
+    const lastName = pub.lastName?.toLowerCase() || '';
+    const textContent = pub.textContent?.toLowerCase() || '';
+    const tags = Array.isArray(pub.tags) ? pub.tags : [];
+
+    const matchesTags = tags.some(tag => tag.toLowerCase().includes(term));
+
+    return (
+      firstName.includes(term) ||
+      lastName.includes(term) ||
+      textContent.includes(term) ||
+      matchesTags
     );
-  }
+  });
+}
+
 
 getImageUrl(fileName?: string): string {
   if (!fileName) {
