@@ -37,7 +37,7 @@
           aria-expanded="false"
         >
           <img
-            src="../../../assets/default-avatar.avif"
+            src="../../../assets/efault-avatar.avif"
             alt="Avatar"
             class="rounded-circle me-2"
             width="32"
@@ -73,7 +73,7 @@
     <!-- Infos profil -->
     <div class="col-md-4 mb-4">
       <div class="bg-white p-4 rounded shadow-sm text-center">
-        <img [src]="user.profileImage || '../../../assets/default-avatar.avif'"
+        <img [src]="user.profileImage || '../../../assets/efault-avatar.avif'"
              class="rounded-circle mb-3 border border-primary"
              width="120"
              alt="Avatar">
@@ -86,8 +86,8 @@
         <h6 class="fw-bold mb-3">Informations</h6>
         <ul class="list-unstyled">
           <li><strong>Email :</strong> {{ user.email }}</li>
-          <li *ngIf="user.address"><strong>Adresse :</strong> {{ user.address }}</li>
-          <li *ngIf="user.fieldOfStudy"><strong>Domaine :</strong> {{ user.fieldOfStudy }}</li>
+          <li *ngIf="user.address"><strong>Adresse :</strong> {{ user.firstname }}</li>
+          <li *ngIf="user.fieldOfStudy"><strong>Domaine :</strong> {{ user.lastname }}</li>
           <li *ngIf="user.bio"><strong>Bio :</strong> {{ user.bio }}</li>
         </ul>
       </div>
