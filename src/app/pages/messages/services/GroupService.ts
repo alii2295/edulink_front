@@ -26,6 +26,10 @@ export class GroupService {
     const headers = this.getAuthHeaders();
     return this.http.post<Group>(this.baseUrl, groupDTO, { headers });
   }
+getAllMessagesWithSender(groupId: string): Observable<Messagess[]> {
+  const headers = this.getAuthHeaders();
+  return this.http.get<Messagess[]>(`${this.baseUrl}/${groupId}/getAllMessagesWithSender`, { headers });
+}
 
   joinGroup(groupId: string, userId: string): Observable<void> {
     const headers = this.getAuthHeaders();
@@ -46,7 +50,7 @@ export class GroupService {
 
   getGroupMessages(groupId: string): Observable<Messagess[]> {
     const headers = this.getAuthHeaders();
-    return this.http.get<Messagess[]>(`${this.baseUrl}/${groupId}/messages`, { headers });
+    return this.http.get<Messagess[]>(`${this.baseUrl}/${groupId}/getAllMessagesWithSender`, { headers });
   }
 
   getAllGroups(): Observable<Group[]> {
