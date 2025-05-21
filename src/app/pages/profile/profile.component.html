@@ -79,15 +79,107 @@
              alt="Avatar">
         <h4 class="fw-bold">{{ user.firstname }} {{ user.lastname }}</h4>
         <p class="text-muted">{{ user.role || 'Étudiant' }}</p>
-        <button class="btn btn-outline-primary btn-sm">Modifier le profil</button>
+        <button class="btn btn-outline-primary btn-sm" (click)="toggleEditMode()">
+          {{ editMode ? 'Annuler' : 'Modifier le profil' }}
+        </button>
       </div>
 
-      <div class="bg-white p-4 rounded shadow-sm mt-3">
+      <!-- Formulaire de modification -->
+      <div class="bg-white p-4 rounded shadow-sm mt-3" *ngIf="editMode">
+        <h6 class="fw-bold mb-3">Modifier le profil</h6>
+        
+        <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+          <div class="mb-3 text-center">
+            <label for="profileImage" class="d-block mb-2">
+              <img [src]="previewImage || (user?.profileImage || '../../../assets/efault-avatar.avif')" 
+                   class="rounded-circle border border-primary" 
+                   width="120" 
+                   height="120"
+                   style="cursor: pointer; object-fit: cover;"
+                   alt="Avatar">
+            </label>
+            <input type="file" 
+                   id="profileImage" 
+                   accept="image/*" 
+                   class="d-none" 
+                   (change)="onFileSelected($event)">
+            <button type="button" 
+                    class="btn btn-sm btn-outline-secondary" 
+                >
+              Changer la photo
+            </button>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="firstname" class="form-label">Prénom</label>
+              <input type="text" 
+                     class="form-control" 
+                     id="firstname" 
+                     formControlName="firstname">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="lastname" class="form-label">Nom</label>
+              <input type="text" 
+                     class="form-control" 
+                     id="lastname" 
+                     formControlName="lastname">
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" 
+                   class="form-control" 
+                   id="email" 
+                   formControlName="email">
+          </div>
+          
+          <div class="mb-3">
+            <label for="bio" class="form-label">Bio</label>
+            <textarea class="form-control" 
+                      id="bio" 
+                      rows="3" 
+                      formControlName="bio"></textarea>
+          </div>
+          
+          <div class="mb-3">
+            <label for="address" class="form-label">Adresse</label>
+            <input type="text" 
+                   class="form-control" 
+                   id="address" 
+                   formControlName="address">
+          </div>
+          
+          <div class="mb-3">
+            <label for="fieldOfStudy" class="form-label">Domaine d'étude</label>
+            <input type="text" 
+                   class="form-control" 
+                   id="fieldOfStudy" 
+                   formControlName="fieldOfStudy">
+          </div>
+          
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" 
+                    class="btn btn-outline-secondary" 
+                    (click)="toggleEditMode()">
+              Annuler
+            </button>
+            <button type="submit" 
+                    class="btn btn-primary" 
+                    [disabled]="profileForm.invalid">
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-4 rounded shadow-sm mt-3" *ngIf="!editMode">
         <h6 class="fw-bold mb-3">Informations</h6>
         <ul class="list-unstyled">
           <li><strong>Email :</strong> {{ user.email }}</li>
-          <li *ngIf="user.address"><strong>Adresse :</strong> {{ user.firstname }}</li>
-          <li *ngIf="user.fieldOfStudy"><strong>Domaine :</strong> {{ user.lastname }}</li>
+          <li *ngIf="user.address"><strong>Adresse :</strong> {{ user.address }}</li>
+          <li *ngIf="user.fieldOfStudy"><strong>Domaine :</strong> {{ user.fieldOfStudy }}</li>
           <li *ngIf="user.bio"><strong>Bio :</strong> {{ user.bio }}</li>
         </ul>
       </div>
@@ -124,9 +216,9 @@
             <span *ngFor="let tag of publication.tags" class="badge bg-secondary me-1">#{{ tag }}</span>
           </div>
 
-         <div *ngIf="publication?.imageUrl" class="mb-3">
-    <img [src]="getImageUrl(publication.imageUrl)" alt="Image de publication" class="img-fluid rounded same-size-image" />
-  </div>
+          <div *ngIf="publication?.imageUrl" class="mb-3">
+            <img [src]="getImageUrl(publication.imageUrl)" alt="Image de publication" class="img-fluid rounded same-size-image" />
+          </div>
 
           <div class="d-flex justify-content-between align-items-center mt-3">
             <div>
@@ -152,7 +244,7 @@
               </button>
             </div>
             <small class="text-muted">
-              <i class="bi bi-eye"></i>  vues
+              <i class="bi bi-eye"></i> vues
             </small>
           </div>
 
