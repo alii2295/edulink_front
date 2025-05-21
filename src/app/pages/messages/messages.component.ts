@@ -49,6 +49,12 @@ export class MessagesComponent implements OnInit {
       this.users = data.filter(user => user.id !== this.currentUser?.id);
     });
   }
+getSenderName(msg: any): string {
+  if (msg.sender && msg.sender.firstName) {
+    return msg.sender.firstName + ' ' + msg.sender.lastName;
+  }
+  return 'Anonyme';
+}
 
   loadGroups() {
     this.groupService.getAllGroups().subscribe({
@@ -124,12 +130,7 @@ export class MessagesComponent implements OnInit {
     return this.currentUser && msg.sender && msg.sender.id === this.currentUser.id;
   }
 
-  getSenderName(msg: any): string {
-    if (msg.sender && msg.sender.firstname) {
-      return msg.sender.firstname + ' ' + msg.sender.lastname;
-    }
-    return 'Anonyme';
-  }
+
 
   sendMessage() {
     if (this.selectedConversation && this.newMessage.trim() && this.currentUser) {
