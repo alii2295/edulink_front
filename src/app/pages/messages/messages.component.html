@@ -2,7 +2,7 @@
   <div class="container-fluid justify-content-between">
     <!-- Logo -->
     <a class="navbar-brand fw-bold text-primary" href="#">
-      <i class="bi bi-mortarboard-fill me-2"></i>Edulmink
+      <i class="bi bi-mortarboard-fill me-2"></i>Edulink
     </a>
 
     <!-- Barre de recherche centrée -->
@@ -55,82 +55,123 @@
       </li>
     </ul>
   </div>
-</nav><div class="container">
+</nav>
 
+<div class="container mt-5 pt-4">
   <!-- Modal création de groupe -->
-  <div class="modal-backdrop" *ngIf="showCreateGroup">
-    <div class="modal">
-      <h3>Créer un groupe</h3>
+ <!-- Modal création de groupe -->
+<div class="modal-overlay" *ngIf="showCreateGroup">
+  <div class="modal-content">
+    <h3>Créer un groupe</h3>
 
+    <div class="form-group">
       <label>Nom du groupe</label>
-      <input [(ngModel)]="newGroupName" placeholder="Nom du groupe" />
+      <input class="form-control" [(ngModel)]="newGroupName" placeholder="Nom du groupe" />
+    </div>
 
+    <div class="form-group">
       <label>Description</label>
-      <input [(ngModel)]="newGroupDescription" placeholder="Description" />
+      <input class="form-control" [(ngModel)]="newGroupDescription" placeholder="Description" />
+    </div>
 
+    <div class="form-group">
       <label>Ajouter des membres</label>
-      <select multiple [(ngModel)]="selectedUserIds" size="6">
+      <select class="form-control" multiple [(ngModel)]="selectedUserIds">
         <option *ngFor="let user of users" [value]="user.id">
           {{ user.firstname }} {{ user.lastname }} — {{ user.email }}
         </option>
       </select>
+    </div>
 
-      <div class="modal-buttons">
-        <button class="btn btn-success" (click)="createGroup()" [disabled]="!newGroupName || selectedUserIds.length === 0">Créer</button>
-        <button class="btn btn-secondary" (click)="cancelGroup()">Annuler</button>
-      </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" (click)="createGroup()" [disabled]="!newGroupName || selectedUserIds.length === 0">
+        Créer
+      </button>
+      <button class="btn btn-outline-secondary" (click)="cancelGroup()">
+        Annuler
+      </button>
     </div>
   </div>
+</div>
 
   <!-- Layout principal: messages à gauche, groupes à droite -->
   <div class="main-layout">
 
     <!-- Zone messages (gauche) -->
     <div class="messages-section" *ngIf="selectedConversation">
-      <h3>{{ selectedConversation.name }}</h3>
-
-      <p class="members">
-        Membres:
-        <span *ngFor="let member of selectedConversation.members; let last = last">
-          {{ member.firstname }} {{ member.lastname }}<span *ngIf="!last">, </span>
-        </span>
-      </p>
+      <div class="conversation-header">
+        <h3>{{ selectedConversation.name }}</h3>
+        <p class="members">
+          Membres: 
+          <span *ngFor="let member of selectedConversation.members; let last = last">
+            {{ member.firstname }} {{ member.lastname }}<span *ngIf="!last">, </span>
+          </span>
+        </p>
+      </div>
 
       <div class="messages-list">
-        <div *ngFor="let msg of selectedConversation.messages" class="message">
-          <strong>{{ msg.from?.firstname || msg.from }}</strong>: {{ msg.content }}
-          <em class="timestamp">{{ msg.time }}</em>
+        <div *ngIf="isLoadingMessages" class="loading-messages">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+        </div>
+
+        <div *ngFor="let msg of selectedConversation.messages" 
+             [class]="isMyMessage(msg) ? 'my-message' : 'other-message'">
+          <div class="message-content">
+            <span class="sender-name" *ngIf="!isMyMessage(msg)">
+              {{ getSenderName(msg) }}
+            </span>
+            <p>{{ msg.content }}</p>
+            <span class="timestamp">{{ msg.time | date:'shortTime' }}</span>
+          </div>
         </div>
       </div>
 
-      <div class="input-group">
+      <div class="message-input">
         <input
           [(ngModel)]="newMessage"
           placeholder="Écrire un message..."
           (keyup.enter)="sendMessage()"
           autocomplete="off"
         />
-        <button (click)="sendMessage()" [disabled]="!newMessage.trim()">Envoyer</button>
+        <button (click)="sendMessage()" [disabled]="!newMessage.trim()">
+          <i class="bi bi-send-fill"></i>
+        </button>
       </div>
+    
     </div>
 
     <!-- Liste des groupes (droite) -->
-    <div class="groups-section">
-    
-
-      <div
-        class="group-item"
-        *ngFor="let convo of conversations"
-        (click)="selectConversation(convo)"
-        [class.selected]="selectedConversation?.id === convo.id"
-      >
-        <h4>{{ convo.name }}</h4>
-        <p>{{ convo.members?.length }} membre{{ convo.members?.length > 1 ? 's' : '' }}</p>
+  
+ <div class="groups-section">
+      <div class="groups-header">
+        <h3>Vos groupes</h3>
+        <button class="btn btn-sm btn-primary" (click)="showCreateGroup = true">
+          <i class="bi bi-plus-lg"></i> Nouveau
+        </button>
+      </div>
+      
+      <div class="group-list">
+        <div
+          class="group-item"
+          *ngFor="let convo of conversations"
+          (click)="selectConversation(convo)"
+          [class.selected]="selectedConversation?.id === convo.id"
+        >
+          <div class="group-avatar">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div class="group-info">
+            <h4>{{ convo.name }}</h4>
+            <p class="last-message" *ngIf="convo.messages?.length > 0">
+              {{ getLastMessagePreview(convo) }}
+            </p>
+            <p class="last-message" *ngIf="!convo.messages || convo.messages.length === 0">
+              Aucun message
+            </p>          </div>
+        </div>
       </div>
     </div>
-
   </div>
-    <button class="btn btn-primary create-group-btn" (click)="showCreateGroup = true">
-        + Créer un groupe
-      </button>
 </div>

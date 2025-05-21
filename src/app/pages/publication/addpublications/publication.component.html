@@ -1,7 +1,8 @@
 <!-- Zone pour créer une publication -->
 <div class="mb-4 p-3 bg-white shadow-sm rounded">
   <h5>Créer une publication</h5>
-  <form (ngSubmit)="submitPublication()">
+  <!-- Enlever le (ngSubmit) ici, car c'est juste pour ouvrir le modal -->
+  <form>
     <!-- Zone de texte qui ouvre le modal -->
     <textarea class="form-control mb-2" rows="3" placeholder="Exprime-toi..."
       [(ngModel)]="messageDraft" name="textContent" readonly

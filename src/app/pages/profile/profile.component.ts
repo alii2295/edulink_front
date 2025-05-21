@@ -60,7 +60,15 @@ export class ProfileComponent implements OnInit {
       }
     });
   }
-
+getImageUrl(fileName?: string): string {
+  if (!fileName) {
+    return ''; // Retourner une chaîne vide ou une image par défaut si l'URL est vide
+  }
+  const formattedFileName = fileName.replace(/\\/g, '/');
+  const imageUrl = `http://localhost:8580/${formattedFileName}`;
+  console.log('Image URL:', imageUrl);  // Log pour vérifier l'URL
+  return imageUrl;
+}
  onDelete(publicationId: string) {
   if (!publicationId) return;
 
@@ -96,8 +104,4 @@ export class ProfileComponent implements OnInit {
     // TODO: Implémenter suppression de commentaire
   }
 
-  getImageUrl(imagePath: string): string {
-    // Si besoin de concaténer une URL complète
-    return imagePath;
-  }
 }

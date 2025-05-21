@@ -12,11 +12,46 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
-  getAllUsers(): Observable<User[]> {
+  private getAuthHeaders(): HttpHeaders {
     const token = localStorage.getItem('access_token');
-    const headers = new HttpHeaders({
+    return new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
-    return this.http.get<User[]>(this.baseUrl, { headers });
+  }
+
+  // 🔹 GET all users
+  getAllUsers(): Observable<User[]> {
+    return this.http.get<User[]>(this.baseUrl, { headers: this.getAuthHeaders() });
+  }
+
+  // 🔹 PUT update user
+  updateUser(userId: string, userData: User): Observable<User> {
+    const url = `${this.baseUrl}/${userId}`;
+    return this.http.put<User>(url, userData, { headers: this.getAuthHeaders() });
+  }
+
+  // 🔹 POST upload profile image
+  uploadProfileImage(userId: string, file: File): Observable<string> {
+    const url = `${this.baseUrl}/${userId}/profile-image`;
+    const formData = new FormData();
+    formData.append('image', file);
+
+    return this.http.post<string>(url, formData, {
+      headers: new HttpHeaders({
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+      })
+    });
+  }
+
+  // 🔹 DELETE profile image
+  deleteProfileImage(userId: string): Observable<void> {
+    const url = `${this.baseUrl}/${userId}/profile-image`;
+    return this.http.delete<void>(url, { headers: this.getAuthHeaders() });
+  }
+
+  // 🔹 DELETE user
+  deleteUser(userId: string): Observable<void> {
+    const url = `${this.baseUrl}/${userId}`;
+    return this.http.delete<void>(url, { headers: this.getAuthHeaders() });
   }
 }

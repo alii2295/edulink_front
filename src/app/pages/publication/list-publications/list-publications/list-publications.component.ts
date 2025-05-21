@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { PublicationService } from '../../publication.service';
 import { Publication } from 'src/app/models/publication.model';
 import { jwtDecode } from 'jwt-decode';
@@ -13,7 +13,7 @@ interface JwtPayload {
   templateUrl: './list-publications.component.html',
   styleUrls: ['./list-publications.component.css']
 })
-export class ListPublicationsComponent implements OnInit {
+export class ListPublicationsComponent implements OnInit,OnChanges {
   publications: (Publication & { likedByCurrentUser?: boolean, showComments?: boolean })[] = [];
   commentInput: { [publicationId: string]: string } = {};
   currentUserId: string | null = null;
@@ -28,7 +28,11 @@ this.currentUserId = localStorage.getItem('user_id');
   console.log('ID utilisateur courant:', this.currentUserId);
     this.getPublications();
   }
-
+ ngOnChanges(changes: SimpleChanges): void {
+    if (changes['searchTerm']) {
+      this.filterPublications();
+    }
+  }
  getUserIdFromToken(): string | null {
   const token = localStorage.getItem('access_token');
   if (!token) return null;

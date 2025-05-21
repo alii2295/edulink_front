@@ -13,14 +13,15 @@ declare var bootstrap: any;
 export class PublicationComponent {
   messageDraft: string = '';
   selectedFile: File | null = null;
+  private modal: any;
 
   constructor(private router: Router, private publicationService: PublicationService) {}
 
   openModal(): void {
     const modalElement = document.getElementById('createPostModal');
     if (modalElement) {
-      const modal = new bootstrap.Modal(modalElement);
-      modal.show();
+      this.modal = new bootstrap.Modal(modalElement);
+      this.modal.show();
     }
   }
 
@@ -36,10 +37,9 @@ export class PublicationComponent {
     }
   }
 
-  // Méthode pour extraire les tags de la publication
   extractTags(message: string): string[] {
-    const tagPattern = /#\w+/g;  // Regex pour extraire les tags (commençant par #)
-    return message.match(tagPattern) || [];  // Retourne un tableau de tags
+    const tagPattern = /#\w+/g;
+    return message.match(tagPattern) || [];
   }
 
   submitPublication(): void {
@@ -50,12 +50,12 @@ export class PublicationComponent {
       return;
     }
 
-    const tags = this.extractTags(this.messageDraft); // Extraction des tags
+    const tags = this.extractTags(this.messageDraft);
 
     const formData = new FormData();
     formData.append('textContent', this.messageDraft);
-    formData.append('tags', tags.join(','));  // Envoie des tags séparés par des virgules
-    formData.append('idUser', userId); // ✅ récupéré dynamiquement
+    formData.append('tags', tags.join(','));
+    formData.append('idUser', userId);
 
     if (this.selectedFile) {
       formData.append('image', this.selectedFile);
@@ -66,6 +66,14 @@ export class PublicationComponent {
         alert('Publication créée avec succès !');
         this.messageDraft = '';
         this.selectedFile = null;
+
+        // Fermer le modal
+        if (this.modal) {
+          this.modal.hide();
+        }
+
+        // Recharger la page pour voir la nouvelle publication
+        window.location.reload();
       },
       error: () => {
         alert('Erreur lors de la création de la publication.');

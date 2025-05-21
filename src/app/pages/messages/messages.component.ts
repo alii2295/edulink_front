@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { GroupService } from './services/GroupService';
 import { User } from 'src/app/models/user';
-import { Group } from 'src/app/models/Group';
 import { Messagess } from 'src/app/models/Message';
 import { UserService } from '../profile/UserService';
-
+import { AuthService } from 'src/app/auth/auth.services';
 
 @Component({
   selector: 'app-messages',
@@ -13,8 +12,8 @@ import { UserService } from '../profile/UserService';
 })
 export class MessagesComponent implements OnInit {
   showCreateGroup: boolean = false;
-  users: User[] = []; // tous les utilisateurs (pour création de groupe)
-  currentUser!: User; // utilisateur connecté (à récupérer depuis un service auth)
+  users: User[] = [];
+  currentUser: User | null = null;
 
   newGroupName: string = '';
   newGroupDescription: string = '';
@@ -23,40 +22,94 @@ export class MessagesComponent implements OnInit {
 
   conversations: any[] = [];
   selectedConversation: any = null;
+  isLoadingMessages: boolean = false;
 
   constructor(
     private userService: UserService,
-    private groupService: GroupService
+    private groupService: GroupService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
-    this.loadUsers();
-    this.loadGroups();
-    
+    this.authService.getUserInfo().subscribe({
+      next: (user) => {
+        this.currentUser = user;
+        this.loadUsers();
+        this.loadGroups();
+      },
+      error: (err) => {
+        console.error('Erreur lors de la récupération de l\'utilisateur courant', err);
+        this.currentUser = null;
+      }
+    });
   }
 
   loadUsers() {
     this.userService.getAllUsers().subscribe(data => {
-      this.users = data;
+      this.users = data.filter(user => user.id !== this.currentUser?.id);
     });
   }
 
   loadGroups() {
-    this.groupService.getAllGroups().subscribe(data => {
-      this.conversations = data;
+    this.groupService.getAllGroups().subscribe({
+      next: (data) => {
+        this.conversations = data;
+        if (this.conversations.length > 0 && !this.selectedConversation) {
+          this.selectConversation(this.conversations[0]);
+        }
+      },
+      error: (err) => console.error('Erreur lors du chargement des groupes', err)
     });
   }
 
+  selectConversation(convo: any) {
+    this.selectedConversation = convo;
+    this.loadMessages(convo.id);
+  }
+
+  loadMessages(groupId: string) {
+    this.isLoadingMessages = true;
+    this.groupService.getGroupMessages(groupId).subscribe({
+      next: (messages) => {
+        this.selectedConversation.messages = messages;
+        this.scrollToBottom();
+        this.isLoadingMessages = false;
+      },
+      error: (err) => {
+        console.error('Erreur lors du chargement des messages', err);
+        this.isLoadingMessages = false;
+      }
+    });
+  }
+
+  scrollToBottom() {
+    setTimeout(() => {
+      const messagesList = document.querySelector('.messages-list');
+      if (messagesList) {
+        messagesList.scrollTop = messagesList.scrollHeight;
+      }
+    }, 100);
+  }
+
   createGroup() {
-    const members = this.selectedUserIds.map(id => ({ id } as User));
+    const members = [...this.selectedUserIds.map(id => ({ id } as User))];
+    if (this.currentUser) {
+      members.push({ id: this.currentUser.id } as User);
+    }
+
     const newGroup = {
       name: this.newGroupName,
       description: this.newGroupDescription,
       members: members
     };
-    this.groupService.createGroup(newGroup).subscribe(() => {
-      this.loadGroups();
-      this.cancelGroup();
+
+    this.groupService.createGroup(newGroup).subscribe({
+      next: (group) => {
+        this.conversations.push(group);
+        this.selectConversation(group);
+        this.cancelGroup();
+      },
+      error: (err) => console.error('Erreur lors de la création du groupe', err)
     });
   }
 
@@ -67,27 +120,43 @@ export class MessagesComponent implements OnInit {
     this.selectedUserIds = [];
   }
 
-  selectConversation(convo: any) {
-    this.selectedConversation = convo;
+  isMyMessage(msg: any): boolean {
+    return this.currentUser && msg.sender && msg.sender.id === this.currentUser.id;
   }
 
-sendMessage() {
-  if (this.selectedConversation && this.newMessage.trim()) {
-    const messageToSend: Messagess = {
-      content: this.newMessage.trim(),
-      sender: this.currentUser // ou .id selon ton modèle
-    };
-
-    this.groupService.postInGroup(this.selectedConversation.id, messageToSend).subscribe({
-      next: (msg) => {
-        this.selectedConversation!.messages.push(msg);
-        this.newMessage = '';
-      },
-      error: (err) => console.error('Erreur d’envoi de message', err)
-    });
+  getSenderName(msg: any): string {
+    if (msg.sender && msg.sender.firstname) {
+      return msg.sender.firstname + ' ' + msg.sender.lastname;
+    }
+    return 'Anonyme';
   }
+
+  sendMessage() {
+    if (this.selectedConversation && this.newMessage.trim() && this.currentUser) {
+      const messageToSend: Messagess = {
+        content: this.newMessage.trim(),
+        sender: this.currentUser,
+      };
+
+      this.groupService.postInGroup(this.selectedConversation.id, messageToSend).subscribe({
+        next: (msg) => {
+          if (!this.selectedConversation.messages) {
+            this.selectedConversation.messages = [];
+          }
+          this.selectedConversation.messages.push(msg);
+          this.newMessage = '';
+          this.scrollToBottom();
+        },
+        error: (err) => console.error('Erreur d\'envoi de message', err)
+      });
+    }
+  }
+  getLastMessagePreview(convo: any): string {
+  if (!convo.messages || convo.messages.length === 0) return 'Aucun message';
+  
+  const lastMessage = convo.messages[convo.messages.length - 1];
+  const senderName = this.getSenderName(lastMessage);
+  
+  return `${senderName}: ${lastMessage.content.substring(0, 30)}${lastMessage.content.length > 30 ? '...' : ''}`;
 }
-
-
 }
-
