@@ -8,7 +8,7 @@ import { MessagesComponent } from './messages/messages.component';
 const routes: Routes = [
   { path: '', component: DashboardComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [AuthGuard] }, 
-  { path: 'messages', component: MessagesComponent, canActivate: [AuthGuard] }, // ✅ protéger ici
+  { path: 'messages', component: MessagesComponent, canActivate: [AuthGuard] }, 
 
 ];
 
