@@ -93,25 +93,35 @@ this.currentUserId = localStorage.getItem('user_id');
   }
 
   onLike(publication: Publication): void {
-    if (!publication.id || !this.currentUserId) return;
+  if (!publication.id || !this.currentUserId) return;
 
-    this.publicationService.addLike(publication.id, this.currentUserId).subscribe({
-      next: (updatedPublication) => {
-        this.publications = this.publications.map(pub =>
-          pub.id === updatedPublication.id
-            ? {
-                ...updatedPublication,
-                likedByCurrentUser: updatedPublication.likes.includes(this.currentUserId!)
-              }
-            : pub
-        );
-        this.filterPublications();
-      },
-      error: (err) => {
-        console.error('Erreur lors de l\'ajout du like', err);
-      }
-    });
-  }
+  // Vérifie si l'utilisateur a déjà liké la publication
+  const hasLiked = publication.likedByCurrentUser;
+
+  const observable = hasLiked
+    ? this.publicationService.removeLike(publication.id, this.currentUserId)
+    : this.publicationService.addLike(publication.id, this.currentUserId);
+
+  observable.subscribe({
+    next: (updatedPublication) => {
+      // Met à jour la liste des publications
+      this.publications = this.publications.map(pub =>
+        pub.id === updatedPublication.id
+          ? {
+              ...updatedPublication,
+              likedByCurrentUser: updatedPublication.likes.includes(this.currentUserId!)
+            }
+          : pub
+      );
+
+      // Refiltrage si nécessaire (par exemple pour une recherche)
+      this.filterPublications();
+    },
+    error: (err) => {
+      console.error(`Erreur lors de la ${hasLiked ? 'suppression' : 'création'} du like`, err);
+    }
+  });
+}
 
   onAddComment(publicationId: string): void {
     const commentText = this.commentInput[publicationId]?.trim();

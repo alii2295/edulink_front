@@ -5,6 +5,7 @@ import { User } from 'src/app/models/user';
 import { Publication } from 'src/app/models/publication.model';
 import { PublicationService } from '../publication/publication.service';
 import { UserService } from './UserService';
+import { Router } from '@angular/router';
 
 interface ExtendedPublication extends Publication {
   likedByCurrentUser?: boolean;
@@ -30,7 +31,9 @@ export class ProfileComponent implements OnInit {
     private authService: AuthService,
     private publicationService: PublicationService,
     private userService: UserService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+        private router: Router,
+    
   ) {
     this.profileForm = this.fb.group({
       firstname: ['', Validators.required],
@@ -97,7 +100,10 @@ export class ProfileComponent implements OnInit {
       this.initForm();
     }
   }
-
+ logout(): void {
+    localStorage.removeItem('isLoggedIn');
+    this.router.navigate(['/']);
+  }
   onFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {

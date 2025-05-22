@@ -4,6 +4,7 @@ import { User } from 'src/app/models/user';
 import { Messagess } from 'src/app/models/Message';
 import { UserService } from '../profile/UserService';
 import { AuthService } from 'src/app/auth/auth.services';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-messages',
@@ -29,6 +30,8 @@ searchTerm = '';
   constructor(
     private userService: UserService,
     private groupService: GroupService,
+        private router: Router,
+    
     private authService: AuthService
   ) {}
 
@@ -67,7 +70,10 @@ leaveGroup(groupId: string) {
     });
   }
 }
-
+ logout(): void {
+    localStorage.removeItem('isLoggedIn');
+    this.router.navigate(['/']);
+  }
 addUser(user: any) {
   this.selectedUsers.push(user);
   this.searchTerm = '';

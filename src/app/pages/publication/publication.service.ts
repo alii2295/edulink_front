@@ -65,11 +65,15 @@ getPublicationsByUser(userId: string): Observable<Publication[]> {
   const headers = this.getAuthHeaders();
   return this.http.get<Publication[]>(`${this.baseUrl}/user/${userId}`, { headers });
 }
-
-
   deleteComment(publicationId: string, commentId: string): Observable<Publication> {
-    return this.http.delete<Publication>(
-      `${this.baseUrl}/${publicationId}/comments/${commentId}`
-    );
-  }
+  const headers = this.getAuthHeaders();
+   return this.http.delete<Publication>(
+      `${this.baseUrl}/${publicationId}/comments/${commentId}`, { headers });
+}
+removeLike(publicationId: string, userId: string): Observable<Publication> {
+  const headers = this.getAuthHeaders();
+  return this.http.delete<Publication>(`${this.baseUrl}/${publicationId}/like/${userId}`, { headers });
+}
+
+ 
 }

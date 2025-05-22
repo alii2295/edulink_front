@@ -22,7 +22,7 @@
       <li class="nav-item">
         <a class="nav-link position-relative" routerLink="/dashboard/messages">
           <i class="bi bi-chat-dots fs-5"></i>
-          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"></span>
         </a>
       </li>
 
@@ -51,7 +51,7 @@
 <li><a class="dropdown-item" routerLink="/dashboard/event">👥 Mes événements</a></li>
           <li><a class="dropdown-item" routerLink="/dashboard/messages">💬 Messages <span class="badge bg-danger ms-2">3</span></a></li>
           <li><hr class="dropdown-divider" /></li>
-          <li><a class="dropdown-item text-danger">🔓 Déconnexion</a></li>
+          <li><a class="dropdown-item text-danger" (click)="logout()">🔓 Déconnexion</a></li>
         </ul>
       </li>
     </ul>
