@@ -107,7 +107,14 @@
           </span>
         </p>
       </div>
-
+<div class="dropdown">
+    <button class="btn btn-link text-dark" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-three-dots-vertical"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><a class="dropdown-item text-danger" (click)="leaveGroup(selectedConversation.id)">Quitter le groupe</a></li>
+    </ul>
+  </div>
       <div class="messages-list">
         <div *ngIf="isLoadingMessages" class="loading-messages">
           <div class="spinner-border text-primary" role="status">

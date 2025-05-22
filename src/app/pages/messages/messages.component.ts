@@ -14,6 +14,8 @@ export class MessagesComponent implements OnInit {
   showCreateGroup: boolean = false;
   users: User[] = [];
   currentUser: User | null = null;
+selectedUsers: any[] = [];
+searchTerm = '';
 
   newGroupName: string = '';
   newGroupDescription: string = '';
@@ -43,7 +45,37 @@ export class MessagesComponent implements OnInit {
       }
     });
   }
+filteredUsers() {
+  const term = this.searchTerm.toLowerCase();
+  return this.users.filter(user =>
+    (user.firstname + ' ' + user.lastname + ' ' + user.email)
+      .toLowerCase()
+      .includes(term) &&
+    !this.selectedUsers.some(u => u.id === user.id)
+  );
+}
+leaveGroup(groupId: string) {
+  if (!this.currentUser) return;
 
+  if (confirm('Es-tu sûr de vouloir quitter ce groupe ?')) {
+    this.groupService.leaveGroup(groupId, this.currentUser.id).subscribe({
+      next: () => {
+        this.conversations = this.conversations.filter(g => g.id !== groupId);
+        this.selectedConversation = null;
+      },
+      error: err => console.error('Erreur lors de la sortie du groupe', err)
+    });
+  }
+}
+
+addUser(user: any) {
+  this.selectedUsers.push(user);
+  this.searchTerm = '';
+}
+
+removeUser(user: any) {
+  this.selectedUsers = this.selectedUsers.filter(u => u.id !== user.id);
+}
   loadUsers() {
     this.userService.getAllUsers().subscribe(data => {
       this.users = data.filter(user => user.id !== this.currentUser?.id);
